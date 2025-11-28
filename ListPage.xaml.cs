@@ -21,4 +21,46 @@ public partial class ListPage : ContentPage
         await App.Database.DeleteShopListAsync(slist);
         await Navigation.PopAsync();
     }
+
+    async void OnChooseButtonClicked(object sender, EventArgs e)
+    {
+
+        await Navigation.PushAsync(new ProductPage((ShopList)
+this.BindingContext)
+        {
+            BindingContext = new Product()
+        });
+
+    }
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+
+        var shopl = (ShopList)BindingContext;
+
+        listView.ItemsSource = await App.Database.GetListProductsAsync(shopl.ID);
+    }
+
+    async void OnDeleteItemClicked(object sender, EventArgs e)
+    {
+        var selectedProduct = listView.SelectedItem as Product;
+
+        if (selectedProduct == null)
+        {
+            await DisplayAlert("Error", "Please select an item to delete.", "OK");
+            return;
+        }
+
+        var shoplist = (ShopList)BindingContext;
+
+        var lp = await App.Database.GetListProductEntryAsync(shoplist.ID, selectedProduct.ID);
+
+        if (lp != null)
+        {
+            await App.Database.DeleteListProductAsync(lp);
+            listView.ItemsSource = await App.Database.GetListProductsAsync(shoplist.ID);
+        }
+    }
+
+
 }
