@@ -1,5 +1,6 @@
 using LazarDariaLab7.Models;
 namespace LazarDariaLab7;
+using System;
 
 public partial class ListPage : ContentPage
 {
@@ -11,6 +12,8 @@ public partial class ListPage : ContentPage
     {
         var slist = (ShopList)BindingContext;
         slist.Date = DateTime.UtcNow;
+        Shop selectedShop = (ShopPicker.SelectedItem as Shop);
+        slist.ShopID = selectedShop.ID;
         await App.Database.SaveShopListAsync(slist);
         await Navigation.PopAsync();
     }
@@ -26,7 +29,7 @@ public partial class ListPage : ContentPage
     {
 
         await Navigation.PushAsync(new ProductPage((ShopList)
-this.BindingContext)
+            this.BindingContext)
         {
             BindingContext = new Product()
         });
@@ -35,6 +38,11 @@ this.BindingContext)
     protected override async void OnAppearing()
     {
         base.OnAppearing();
+
+        var items = await App.Database.GetShopsAsync();
+
+        ShopPicker.ItemsSource = (System.Collections.IList)items;
+        ShopPicker.ItemDisplayBinding = new Binding("ShopDetails");
 
         var shopl = (ShopList)BindingContext;
 
